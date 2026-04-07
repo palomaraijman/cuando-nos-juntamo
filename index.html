@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Cuándo nos juntamos?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fdf6f0;
+      --surface: #fff9f5;
+      --card: #ffffff;
+      --primary: #e8553e;
+      --primary-light: #fde8e4;
+      --accent: #f5a623;
+      --accent-light: #fef3dd;
+      --text: #1a1008;
+      --text-muted: #8a7060;
+      --border: #ecddd4;
+      --green: #4caf7d;
+      --green-light: #e8f7ef;
+      --yellow: #f5c842;
+      --yellow-light: #fef9e3;
+      --red-light: #fff1ee;
+      --shadow: 0 4px 24px rgba(232,85,62,0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 20% 20%, rgba(232,85,62,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(245,166,35,0.06) 0%, transparent 50%);
+    }
+
+    /* LOGIN */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 48px 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 8px 48px rgba(232,85,62,0.12);
+      text-align: center;
+    }
+
+    .login-emoji {
+      font-size: 64px;
+      margin-bottom: 16px;
+      display: block;
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .login-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      color: var(--primary);
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .login-card p {
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      font-size: 15px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-light);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(232,85,62,0.3);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    /* MAIN APP */
+    #app { display: none; }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 12px rgba(232,85,62,0.06);
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--primary);
+    }
+
+    .user-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 20px 12px;
+    }
+
+    .week-nav button {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      width: 42px;
+      height: 42px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .week-nav button:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .week-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    .week-label {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      min-width: 180px;
+    }
+
+    .week-label span {
+      display: block;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* LEGEND */
+    .legend {
+      display: flex;
+      gap: 12px;
+      padding: 0 20px 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+    }
+
+    /* CALENDAR GRID */
+    .calendar-container {
+      overflow-x: auto;
+      padding: 0 12px 32px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: 56px repeat(7, 1fr);
+      min-width: 560px;
+      gap: 2px;
+    }
+
+    .day-header {
+      text-align: center;
+      padding: 10px 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      position: sticky;
+      top: 0;
+    }
+
+    .day-header .day-num {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1;
+      margin-top: 4px;
+    }
+
+    .day-header.today .day-num {
+      background: var(--primary);
+      color: white;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hour-label {
+      padding: 0 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: right;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 36px;
+    }
+
+    .slot {
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      position: relative;
+      border: 1.5px solid transparent;
+      font-size: 10px;
+      font-weight: 600;
+      background: var(--bg);
+    }
+
+    .slot:hover { transform: scale(1.04); z-index: 2; }
+
+    .slot.mine { border-color: var(--primary); }
+
+    /* Availability levels */
+    .slot.level-0 { background: var(--bg); }
+    .slot.level-1 { background: #ffd9b3; }
+    .slot.level-2 { background: #ffc285; }
+    .slot.level-3 { background: #ffaa55; }
+    .slot.level-4 { background: #ff8c2a; }
+    .slot.level-5 { background: var(--green); color: white; }
+
+    .slot.mine.level-0 { background: var(--primary-light); }
+
+    .slot-tooltip {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1008;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .slot:hover .slot-tooltip { display: block; }
+
+    /* USERS LIST */
+    .users-panel {
+      margin: 0 12px 20px;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+    }
+
+    .users-panel h3 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .users-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .user-pill {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    /* LOADING */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    /* ERROR */
+    .error-banner {
+      background: var(--red-light);
+      border: 1px solid #f5c2b5;
+      color: var(--primary);
+      padding: 12px 20px;
+      border-radius: 12px;
+      margin: 0 12px 16px;
+      font-size: 14px;
+      display: none;
+    }
+
+    /* SHARE BTN */
+    .share-btn {
+      display: block;
+      margin: 0 12px 20px;
+      padding: 14px;
+      background: #25d366;
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .share-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(37,211,102,0.3);
+    }
+
+    @media (max-width: 480px) {
+      .login-card { padding: 36px 24px; }
+      .login-card h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <span class="login-emoji">📅</span>
+    <h1>¿Cuándo nos juntamos?</h1>
+    <p>Ingresá tu nombre para ver y marcar tu disponibilidad</p>
+
+    <div class="input-group">
+      <label>Tu nombre</label>
+      <input type="text" id="input-name" placeholder="Ej: María, Sofi, Juli..." maxlength="30" />
+    </div>
+
+    <div class="input-group">
+      <label>Color (para que te identifiquen) 🎨</label>
+      <input type="text" id="input-emoji" placeholder="Un emoji tuyo: 🌸 ⭐ 🦋 🌻 🍀" maxlength="5" />
+    </div>
+
+    <button class="btn-primary" onclick="login()">¡Entrar! 🎉</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <h1>📅 ¿Cuándo?</h1>
+    <div class="user-badge">
+      <span id="header-emoji"></span>
+      <span id="header-name"></span>
+    </div>
+  </header>
+
+  <div class="week-nav">
+    <button id="btn-prev" onclick="changeWeek(-1)">←</button>
+    <div class="week-label">
+      <span id="week-label-text"></span>
+      <span id="week-label-sub"></span>
+    </div>
+    <button id="btn-next" onclick="changeWeek(1)">→</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#ffd9b3"></div> 1 persona</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#ffaa55"></div> 2-3 personas</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4caf7d"></div> Mayoría 🎉</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#fde8e4;border:1.5px solid #e8553e"></div> Vos disponible</div>
+  </div>
+
+  <div class="error-banner" id="error-banner">⚠️ Error conectando. Verificá tu conexión.</div>
+
+  <div id="users-panel" class="users-panel" style="display:none">
+    <h3>👩‍👧‍👧 En esta semana pueden</h3>
+    <div class="users-list" id="users-list"></div>
+  </div>
+
+  <a class="share-btn" id="share-btn" href="#" onclick="shareWhatsApp()">📲 Compartir por WhatsApp</a>
+
+  <div class="calendar-container">
+    <div id="calendar" class="calendar">
+      <div class="loading">Cargando...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DAYS = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const HOURS = [];
+  for (let h = 7; h <= 23; h++) {
+    HOURS.push(h);
+  }
+
+  let currentUser = null;
+  let currentEmoji = '⭐';
+  let currentWeekOffset = 0;
+  let weekData = {};
+  let totalWeeks = 0;
+  let refreshInterval = null;
+
+  function getStartOfWeek(offset = 0) {
+    const now = new Date();
+    const day = now.getDay();
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - day + (day === 0 ? -6 : 1) + offset * 7);
+    monday.setHours(0,0,0,0);
+    return monday;
+  }
+
+  function getWeekKey(offset) {
+    const d = getStartOfWeek(offset);
+    return d.toISOString().split('T')[0];
+  }
+
+  function getWeekDays(offset) {
+    const start = getStartOfWeek(offset);
+    return Array.from({length:7}, (_,i) => {
+      const d = new Date(start);
+      d.setDate(start.getDate() + i);
+      return d;
+    });
+  }
+
+  function formatDate(d) {
+    return `${d.getDate()}/${d.getMonth()+1}`;
+  }
+
+  function calcTotalWeeks() {
+    const now = new Date();
+    const endOfYear = new Date(now.getFullYear(), 11, 31);
+    const startOfCurrentWeek = getStartOfWeek(0);
+    const diff = Math.ceil((endOfYear - startOfCurrentWeek) / (7 * 24 * 60 * 60 * 1000));
+    return Math.max(diff, 1);
+  }
+
+  function login() {
+    const name = document.getElementById('input-name').value.trim();
+    const emoji = document.getElementById('input-emoji').value.trim() || '⭐';
+    if (!name) { alert('¡Poné tu nombre!'); return; }
+    currentUser = name;
+    currentEmoji = emoji;
+    document.getElementById('header-name').textContent = name;
+    document.getElementById('header-emoji').textContent = emoji;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    totalWeeks = calcTotalWeeks();
+    renderWeek();
+    refreshInterval = setInterval(() => loadAndRender(), 15000);
+  }
+
+  function changeWeek(dir) {
+    currentWeekOffset += dir;
+    renderWeek();
+  }
+
+  function renderWeek() {
+    updateNav();
+    loadAndRender();
+  }
+
+  function updateNav() {
+    const days = getWeekDays(currentWeekOffset);
+    const start = days[0], end = days[6];
+    document.getElementById('week-label-text').textContent =
+      `${formatDate(start)} – ${formatDate(end)}`;
+    const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    document.getElementById('week-label-sub').textContent =
+      monthNames[end.getMonth()] + ' ' + end.getFullYear();
+    document.getElementById('btn-prev').disabled = currentWeekOffset <= 0;
+    document.getElementById('btn-next').disabled = currentWeekOffset >= totalWeeks - 1;
+  }
+
+  async function loadAndRender() {
+    const key = getWeekKey(currentWeekOffset);
+    try {
+      const resp = await fetch(`/api/availability?week=${key}`);
+      if (!resp.ok) throw new Error();
+      weekData = await resp.json();
+      document.getElementById('error-banner').style.display = 'none';
+    } catch(e) {
+      document.getElementById('error-banner').style.display = 'block';
+    }
+    renderCalendar();
+    renderUsers();
+  }
+
+  function getAllUsers() {
+    const users = new Set();
+    for (const day of Object.values(weekData)) {
+      for (const hour of Object.values(day)) {
+        for (const u of Object.keys(hour)) users.add(u);
+      }
+    }
+    return [...users];
+  }
+
+  function renderUsers() {
+    const users = getAllUsers();
+    const panel = document.getElementById('users-panel');
+    const list = document.getElementById('users-list');
+    if (users.length === 0) { panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    list.innerHTML = users.map(u => `<div class="user-pill">${u}</div>`).join('');
+  }
+
+  function renderCalendar() {
+    const days = getWeekDays(currentWeekOffset);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const allUsers = getAllUsers();
+    const maxUsers = Math.max(allUsers.length, 1);
+
+    let html = '<div class="hour-label"></div>';
+
+    // Day headers
+    days.forEach((d, i) => {
+      const isToday = d.getTime() === today.getTime();
+      html += `<div class="day-header ${isToday?'today':''}">
+        ${DAYS[(i+1)%7]}
+        <span class="day-num">${d.getDate()}</span>
+      </div>`;
+    });
+
+    // Slots
+    HOURS.forEach(h => {
+      const label = h < 12 ? `${h}am` : h === 12 ? '12pm' : `${h-12}pm`;
+      html += `<div class="hour-label">${label}</div>`;
+
+      days.forEach((d) => {
+        const dayKey = d.toISOString().split('T')[0];
+        const hourData = weekData[dayKey]?.[h] || {};
+        const count = Object.keys(hourData).length;
+        const isMine = hourData[currentUser] === true;
+
+        let level = 0;
+        if (count > 0) {
+          if (count >= maxUsers && maxUsers > 1) level = 5;
+          else if (maxUsers <= 1) level = count > 0 ? 3 : 0;
+          else {
+            const pct = count / maxUsers;
+            if (pct >= 0.8) level = 5;
+            else if (pct >= 0.6) level = 4;
+            else if (pct >= 0.4) level = 3;
+            else if (pct >= 0.2) level = 2;
+            else level = 1;
+          }
+        }
+
+        const names = Object.keys(hourData).join(', ');
+        const tooltip = names ? `<div class="slot-tooltip">${names}</div>` : '';
+
+        html += `<div class="slot level-${level} ${isMine?'mine':''}"
+          onclick="toggleSlot('${dayKey}', ${h}, ${isMine})"
+          title="${names}">
+          ${count > 0 ? count : ''}
+          ${tooltip}
+        </div>`;
+      });
+    });
+
+    document.getElementById('calendar').innerHTML = html;
+  }
+
+  async function toggleSlot(dayKey, hour, currentlyMine) {
+    const key = getWeekKey(currentWeekOffset);
+    try {
+      await fetch('/api/availability', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          week: key,
+          user: currentUser,
+          day: dayKey,
+          hour: hour,
+          available: !currentlyMine
+        })
+      });
+      await loadAndRender();
+    } catch(e) {
+      document.getElementById('error-banner').style.display = 'block';
+    }
+  }
+
+  function shareWhatsApp() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('¡Usemos esta app para coordinar cuándo nos juntamos! 📅');
+    window.open(`https://wa.me/?text=${text}%20${url}`, '_blank');
+  }
+</script>
+</body>
+</html>
